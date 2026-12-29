@@ -1,5 +1,7 @@
 # dsh-task-board（任务面板 · DSH 插件）
 
+![dsh-task-board 任务面板插件介绍](docs/assets/dsh-task-board-intro.png)
+
 `dsh-task-board` 是安装在 DeepSeek Harness（DSH）本地 profile 中的任务面板插件。它把 DSH 会话映射为任务卡片，用于管理状态、优先级、截止时间、标签、备注和定时执行，并支持在面板内新建、启动、归档、重命名、URL 解析回填与分叉会话自动回填。
 
 > **English overview:** `dsh-task-board` is a task-panel plugin for DeepSeek Harness. It organizes DSH sessions into four task columns, supports priorities, due dates, tags, notes, scheduled runs, URL metadata import, session creation, archiving, renaming, and automatic metadata inheritance for forked sessions. Card metadata is persisted in DSH storage, not inside the plugin configuration or package.
@@ -8,7 +10,7 @@
 - **DSH 展示名称**：任务面板（中文）/ dsh-task-board（English）
 - **支持语言**：简体中文、English
 - **适用版本**：DSH `^0.4.0-rc.1`
-- **当前版本**：`1.0.0`
+- **当前版本**：`1.0.1`
 - **入口**：DSH 左侧栏“任务面板”
 - **卡片存储**：DSH 存储域 `dsh_task_board`（独立于插件配置与仓库）
 - **完整功能说明**：[docs/DETAIL.md](docs/DETAIL.md)
@@ -376,6 +378,8 @@ dsh-task-board/
 │   ├── zh.json           # 插件元数据中文标题与描述（任务面板）
 │   └── en.json           # 插件元数据英文标题与描述（dsh-task-board）
 ├── docs/
+│   ├── assets/
+│   │   └── dsh-task-board-intro.png # README 介绍图
 │   └── DETAIL.md         # 功能细节与使用说明
 ├── scripts/
 │   └── release-check.mjs # 发布前元数据、标识一致性与文案校验
