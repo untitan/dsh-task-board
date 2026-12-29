@@ -1,6 +1,6 @@
 {
   "name": "dsh-task-board",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "任务面板（dsh-task-board）：为 DeepSeek Harness 会话添加状态、优先级、截止时间、标签、备注、模型选择与定时执行。",
