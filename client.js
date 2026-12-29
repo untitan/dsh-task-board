@@ -70,7 +70,7 @@ window.__ModuleLoader__.load({
       'priority.high': '高',
       'card.dragHint': '拖动卡片可更改状态',
       'card.running': '运行中',
-      'card.runningHint': 'DSH 会话正在运行，不代表任务面板的业务状态',
+      'card.runningHint': 'DSH 会话正在运行，任务卡片会自动进入“进行中”',
       'card.due': '截止 {time}',
       'card.overdue': '已逾期 {time}',
       'card.scheduled': '定时 {count}',
@@ -267,7 +267,7 @@ window.__ModuleLoader__.load({
       'priority.high': 'High',
       'card.dragHint': 'Drag the card to change its status',
       'card.running': 'Running',
-      'card.runningHint': 'The DSH session is running; this is separate from its task panel status',
+      'card.runningHint': 'The DSH session is running; its card automatically moves to In progress',
       'card.due': 'Due {time}',
       'card.overdue': 'Overdue {time}',
       'card.scheduled': 'Scheduled {count}',
@@ -977,7 +977,8 @@ window.__ModuleLoader__.load({
     function deriveCardModel(session, record, workspace) {
       const meta = record || {}
       const hasMeta = record !== undefined && record !== null
-      // "进行中" is a business status chosen by the user, not a processing indicator.
+      // "进行中" is a business status; the page automatically moves a card here
+      // when its DSH session starts running (see the autoDoing effect below).
       // Historical sessions without board metadata start in "完成"; the user drags
       // the ones that still need attention into their actual columns.
       const status = hasMeta ? normalizeStatus(meta.status) : 'done'
@@ -2088,6 +2089,7 @@ window.__ModuleLoader__.load({
       const activityCacheRef = useRef(new Map())
       const activitySeqRef = useRef(new Map())
       const forkBackfillRef = useRef(new Set())
+      const autoDoingRef = useRef(new Set())
 
       useEffect(() => {
         pageMountedRef.current = true
@@ -2283,6 +2285,35 @@ window.__ModuleLoader__.load({
           })
         }
       }, [saved.ready, sessionsReady, sessions.ids, sessions.byId, saved.data.cards, store])
+
+      useEffect(() => {
+        if (!saved.ready || !sessionsReady) return
+        const running = new Set()
+        for (const id of sessions.ids || []) {
+          const summary = sessions.byId ? sessions.byId[id] : undefined
+          if (!summary || !summary.running) continue
+          if (summary.origin === 'subagent' || summary.origin === 'side') continue
+          if (archived.has(id)) continue
+          running.add(id)
+        }
+
+        // Drop sessions that stopped running so a later run can auto-move again.
+        for (const id of Array.from(autoDoingRef.current)) {
+          if (!running.has(id)) autoDoingRef.current.delete(id)
+        }
+
+        for (const id of running) {
+          // Only auto-move once per running span. Manual status changes during
+          // the same run are respected; the next run can move the card again.
+          if (autoDoingRef.current.has(id)) continue
+          autoDoingRef.current.add(id)
+          const record = saved.data.cards[id]
+          if (record !== undefined && normalizeStatus(record.status) === 'doing') continue
+          void store.updateCard(id, { status: 'doing' }).catch(() => {
+            autoDoingRef.current.delete(id)
+          })
+        }
+      }, [saved.ready, sessionsReady, sessions.ids, sessions.byId, archived, saved.data.cards, store])
 
       const workspaceBySession = useMemo(() => {
         const map = new Map()
