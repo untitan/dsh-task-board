@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-task-board",
+    "description": "Task panel for DSH sessions with statuses, priorities, due dates, notes, model-aware session creation, and scheduled runs.",
+    "detail": "docs/DETAIL.md"
+  }
+}
