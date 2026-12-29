@@ -265,7 +265,7 @@ DSH 普通分叉会话通常有以下特征：
           "status": "doing",
           "priority": "high",
           "dueAt": 1806508740000,
-          "tags": ["TAPD", "首付"],
+          "tags": ["type", "iphone"],
           "notes": "已有备注\n\n解析摘要…",
           "sourceUrl": "https://example.com/article",
           "startPrompt": "",
