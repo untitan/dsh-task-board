@@ -56,7 +56,6 @@ window.__ModuleLoader__.load({
       'filters.searchLabel': '搜索会话',
       'filters.searchPlaceholder': '搜索标题、标签、备注或工作区…',
       'filters.all': '全部',
-      'filters.scheduledOnly': '仅看已排期',
       'filters.includeArchived': '含已归档',
       'status.label': '状态',
       'status.labelFor': '更改“{title}”的状态',
@@ -254,7 +253,6 @@ window.__ModuleLoader__.load({
       'filters.searchLabel': 'Search sessions',
       'filters.searchPlaceholder': 'Search title, tags, notes, or workspace…',
       'filters.all': 'All',
-      'filters.scheduledOnly': 'Scheduled only',
       'filters.includeArchived': 'Include archived',
       'status.label': 'Status',
       'status.labelFor': 'Change status for {title}',
@@ -2068,7 +2066,6 @@ window.__ModuleLoader__.load({
       const sessionsReady = sessions.phase !== 'pending'
       const [query, setQuery] = useState('')
       const [statusFilter, setStatusFilter] = useState('all')
-      const [scheduledOnly, setScheduledOnly] = useState(false)
       const [includeArchived, setIncludeArchived] = useState(false)
       const [newOpen, setNewOpen] = useState(false)
       const [startingIds, setStartingIds] = useState({})
@@ -2317,12 +2314,11 @@ window.__ModuleLoader__.load({
         const q = query.trim().toLowerCase()
         return allCards.filter((card) => {
           if (statusFilter !== 'all' && card.status !== statusFilter) return false
-          if (scheduledOnly && card.scheduledCount === 0) return false
           if (q === '') return true
           const haystack = [card.title, card.workspaceTitle, card.workspacePath, card.notes, card.tags.join(' '), card.id].join(' ').toLowerCase()
           return haystack.includes(q)
         })
-      }, [allCards, query, statusFilter, scheduledOnly])
+      }, [allCards, query, statusFilter])
 
       const cardsByStatus = useMemo(() => {
         const map = new Map(STATUSES.map(status => [status, []]))
@@ -2346,7 +2342,6 @@ window.__ModuleLoader__.load({
       function clearFilters() {
         setQuery('')
         setStatusFilter('all')
-        setScheduledOnly(false)
         setIncludeArchived(false)
       }
 
@@ -2657,7 +2652,6 @@ window.__ModuleLoader__.load({
             onClick: () => setStatusFilter(status),
           }, t(`status.${status}`)))),
         h('div', { className: 'sb-toolbar-checks' },
-          h(Checkbox, { checked: scheduledOnly, onChange: setScheduledOnly }, t('filters.scheduledOnly')),
           h(Checkbox, { checked: includeArchived, onChange: setIncludeArchived }, t('filters.includeArchived'))))
 
       const noticeView = notice
