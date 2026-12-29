@@ -1,0 +1,93 @@
+name: build-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "版本升级方式"
+        required: true
+        default: auto
+        type: choice
+        options:
+          - auto
+          - current
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Bump version and build tgz
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+          MODE="$BUMP"
+
+          if [ "$MODE" = "auto" ]; then
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              MODE="patch"
+            else
+              MODE="current"
+            fi
+          fi
+
+          if [ "$MODE" != "current" ]; then
+            npm version "$MODE" --no-git-tag-version
+            VERSION="$(node -p "require('./package.json').version")"
+            TAG="v${VERSION}"
+            git add package.json
+            git commit -m "chore(release): ${TAG}"
+            git push origin HEAD:main
+          fi
+
+          TARBALL="$(npm pack --silent)"
+          TARGET="$(git rev-parse HEAD)"
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "tarball=${TARBALL}" >> "$GITHUB_OUTPUT"
+          echo "target=${TARGET}" >> "$GITHUB_OUTPUT"
+          echo "已生成: ${TARBALL} (${TAG})"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.build.outputs.tag }}
+          TARBALL: ${{ steps.build.outputs.tarball }}
+          TARGET: ${{ steps.build.outputs.target }}
+        run: |
+          set -euo pipefail
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$TARBALL" --clobber
+          else
+            gh release create "$TAG" "$TARBALL" \
+              --target "$TARGET" \
+              --title "$TAG" \
+              --generate-notes
+          fi
